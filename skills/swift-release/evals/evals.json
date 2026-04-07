@@ -1,0 +1,71 @@
+{
+  "skill_name": "swift-release",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Create a GitHub action to build and release my macOS SwiftUI app. I want DMG distribution and I use App Store Connect API keys for notarization.",
+      "expected_output": "A .github/workflows/release.yml with test + release jobs, and Makefile targets for release/sign/dmg/notarize. Should use API key notarization method.",
+      "files": [],
+      "assertions": [
+        {"id": "workflow_exists", "text": "A release.yml workflow file was generated"},
+        {"id": "makefile_exists", "text": "A Makefile was generated with release pipeline targets"},
+        {"id": "correct_project_name", "text": "Uses 'FlowNote' as the project name"},
+        {"id": "tag_trigger", "text": "Workflow triggers on push of v* tags"},
+        {"id": "test_job_exists", "text": "Workflow has a separate test job"},
+        {"id": "release_depends_on_test", "text": "Release job depends on test job"},
+        {"id": "universal_binary", "text": "Build produces universal binary (arm64 + x86_64)"},
+        {"id": "certificate_import", "text": "Imports P12 certificate into temporary keychain"},
+        {"id": "signing_identity_detection", "text": "Detects Developer ID signing identity"},
+        {"id": "cleanup_always_runs", "text": "Cleanup step uses if: always()"},
+        {"id": "entitlements_path_correct", "text": "Uses FlowNote/FlowNote.entitlements"},
+        {"id": "has_dmg_step", "text": "Includes DMG creation step"},
+        {"id": "no_zip_step", "text": "Does NOT include ZIP (user only asked for DMG)"},
+        {"id": "api_key_notarization", "text": "Uses API key notarization method"}
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Set up automated releases for this app. I want both DMG and ZIP when I push a tag. Use Apple ID for notarization.",
+      "expected_output": "A .github/workflows/release.yml with both DMG and ZIP packaging steps, Apple ID notarization, and corresponding Makefile targets.",
+      "files": [],
+      "assertions": [
+        {"id": "workflow_exists", "text": "A release.yml workflow file was generated"},
+        {"id": "makefile_exists", "text": "A Makefile was generated with release pipeline targets"},
+        {"id": "correct_project_name", "text": "Uses 'FlowNote' as the project name"},
+        {"id": "tag_trigger", "text": "Workflow triggers on push of v* tags"},
+        {"id": "test_job_exists", "text": "Workflow has a separate test job"},
+        {"id": "release_depends_on_test", "text": "Release job depends on test job"},
+        {"id": "universal_binary", "text": "Build produces universal binary (arm64 + x86_64)"},
+        {"id": "certificate_import", "text": "Imports P12 certificate into temporary keychain"},
+        {"id": "signing_identity_detection", "text": "Detects Developer ID signing identity"},
+        {"id": "cleanup_always_runs", "text": "Cleanup step uses if: always()"},
+        {"id": "entitlements_path_correct", "text": "Uses FlowNote/FlowNote.entitlements"},
+        {"id": "has_dmg_step", "text": "Includes DMG creation step"},
+        {"id": "has_zip_step", "text": "Includes ZIP archive step"},
+        {"id": "apple_id_notarization", "text": "Uses Apple ID notarization method"}
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I need to notarize my macOS app in CI. Can you set up a GitHub workflow that handles code signing and notarization? Just ZIP is fine, and I'll use API keys.",
+      "expected_output": "A .github/workflows/release.yml with ZIP-only packaging, API key notarization, and Makefile targets for release/sign/archive/notarize.",
+      "files": [],
+      "assertions": [
+        {"id": "workflow_exists", "text": "A release.yml workflow file was generated"},
+        {"id": "makefile_exists", "text": "A Makefile was generated with release pipeline targets"},
+        {"id": "correct_project_name", "text": "Uses 'FlowNote' as the project name"},
+        {"id": "tag_trigger", "text": "Workflow triggers on push of v* tags"},
+        {"id": "test_job_exists", "text": "Workflow has a separate test job"},
+        {"id": "release_depends_on_test", "text": "Release job depends on test job"},
+        {"id": "universal_binary", "text": "Build produces universal binary (arm64 + x86_64)"},
+        {"id": "certificate_import", "text": "Imports P12 certificate into temporary keychain"},
+        {"id": "signing_identity_detection", "text": "Detects Developer ID signing identity"},
+        {"id": "cleanup_always_runs", "text": "Cleanup step uses if: always()"},
+        {"id": "entitlements_path_correct", "text": "Uses FlowNote/FlowNote.entitlements"},
+        {"id": "no_dmg_step", "text": "Does NOT include DMG (user only asked for ZIP)"},
+        {"id": "has_zip_step", "text": "Includes ZIP archive step"},
+        {"id": "api_key_notarization", "text": "Uses API key notarization method"}
+      ]
+    }
+  ]
+}

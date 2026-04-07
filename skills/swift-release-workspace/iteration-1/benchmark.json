@@ -1,0 +1,83 @@
+{
+  "skill_name": "swift-release",
+  "iteration": 1,
+  "configurations": [
+    {
+      "name": "with_skill",
+      "label": "With swift-release skill",
+      "evals": [
+        {
+          "eval_name": "dmg-apikey-release",
+          "pass_rate": 1.0,
+          "passed": 14,
+          "total": 14,
+          "duration_ms": 64072,
+          "total_tokens": 27
+        },
+        {
+          "eval_name": "dmg-zip-appleid-release",
+          "pass_rate": 1.0,
+          "passed": 14,
+          "total": 14,
+          "duration_ms": 64992,
+          "total_tokens": 227
+        },
+        {
+          "eval_name": "zip-apikey-notarize",
+          "pass_rate": 1.0,
+          "passed": 14,
+          "total": 14,
+          "duration_ms": 69822,
+          "total_tokens": 245
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 1.0,
+        "stddev_pass_rate": 0.0,
+        "mean_duration_ms": 66295,
+        "mean_tokens": 166
+      }
+    },
+    {
+      "name": "without_skill",
+      "label": "Baseline (no skill)",
+      "evals": [
+        {
+          "eval_name": "dmg-apikey-release",
+          "pass_rate": 1.0,
+          "passed": 14,
+          "total": 14,
+          "duration_ms": 55791,
+          "total_tokens": 314
+        },
+        {
+          "eval_name": "dmg-zip-appleid-release",
+          "pass_rate": 1.0,
+          "passed": 14,
+          "total": 14,
+          "duration_ms": 53578,
+          "total_tokens": 433
+        },
+        {
+          "eval_name": "zip-apikey-notarize",
+          "pass_rate": 0.643,
+          "passed": 9,
+          "total": 14,
+          "duration_ms": 66076,
+          "total_tokens": 160
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 0.881,
+        "stddev_pass_rate": 0.206,
+        "mean_duration_ms": 58482,
+        "mean_tokens": 302
+      }
+    }
+  ],
+  "delta": {
+    "pass_rate": "+0.119 (100% vs 88.1%)",
+    "consistency": "With-skill: 0.0 stddev vs baseline: 0.206 stddev — skill produces consistent results",
+    "notes": "Skill provides perfect consistency across all 3 variants. Baseline is strong on evals 0-1 but fails 5 assertions on eval 2 (ZIP-only + API Key) where it used a completely different architecture (xcodebuild archive + ExportOptions.plist instead of build + manual codesign). Key wins: consistent variable naming, separate test job always present, universal binary always specified, explicit entitlements path."
+  }
+}

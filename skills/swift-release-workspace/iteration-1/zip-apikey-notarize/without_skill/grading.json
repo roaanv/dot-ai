@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "run_type": "without_skill",
+  "expectations": [
+    {"text": "workflow_exists", "passed": true, "evidence": "release.yml generated"},
+    {"text": "makefile_exists", "passed": true, "evidence": "Makefile generated but uses xcodebuild archive approach instead of build + manual codesign"},
+    {"text": "correct_project_name", "passed": true, "evidence": "FlowNote throughout"},
+    {"text": "tag_trigger", "passed": true, "evidence": "on.push.tags: v*"},
+    {"text": "test_job_exists", "passed": false, "evidence": "Single job 'build-sign-notarize' — no separate test job"},
+    {"text": "release_depends_on_test", "passed": false, "evidence": "No separate test job, so no needs: test dependency"},
+    {"text": "universal_binary", "passed": false, "evidence": "Uses xcodebuild archive without ARCHS specification — builds host arch only"},
+    {"text": "certificate_import", "passed": true, "evidence": "Creates keychain and imports P12, but uses KEYCHAIN_PASSWORD from secrets instead of random"},
+    {"text": "signing_identity_detection", "passed": false, "evidence": "Hardcodes 'Developer ID Application' in xcodebuild options rather than detecting from keychain"},
+    {"text": "cleanup_always_runs", "passed": true, "evidence": "if: always() cleanup step"},
+    {"text": "entitlements_path_correct", "passed": false, "evidence": "Does not explicitly reference FlowNote/FlowNote.entitlements — relies on xcodebuild project settings"},
+    {"text": "no_dmg_step", "passed": true, "evidence": "No DMG creation"},
+    {"text": "has_zip_step", "passed": true, "evidence": "Creates ZIP via ditto"},
+    {"text": "api_key_notarization", "passed": true, "evidence": "Uses notarytool --key/--key-id/--issuer but with different secret names (NOTARY_API_KEY_*)"}
+  ]
+}

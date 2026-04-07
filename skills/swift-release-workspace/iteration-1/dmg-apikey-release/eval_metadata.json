@@ -1,0 +1,21 @@
+{
+  "eval_id": 0,
+  "eval_name": "dmg-apikey-release",
+  "prompt": "Create a GitHub action to build and release my macOS SwiftUI app. I want DMG distribution and I use App Store Connect API keys for notarization.",
+  "assertions": [
+    {"id": "workflow_exists", "text": "A release.yml workflow file was generated"},
+    {"id": "makefile_exists", "text": "A Makefile was generated with release pipeline targets"},
+    {"id": "correct_project_name", "text": "Uses 'FlowNote' as the project name, not a placeholder or different name"},
+    {"id": "tag_trigger", "text": "Workflow triggers on push of v* tags"},
+    {"id": "test_job_exists", "text": "Workflow has a separate test job"},
+    {"id": "release_depends_on_test", "text": "Release job depends on test job (needs: test)"},
+    {"id": "universal_binary", "text": "Build produces universal binary (arm64 + x86_64)"},
+    {"id": "certificate_import", "text": "Workflow imports code signing certificate from P12 secret into a temporary keychain"},
+    {"id": "signing_identity_detection", "text": "Workflow detects Developer ID Application signing identity from keychain"},
+    {"id": "cleanup_always_runs", "text": "Cleanup step runs with if: always() to clean up keychain and temp files"},
+    {"id": "entitlements_path_correct", "text": "Uses correct entitlements path: FlowNote/FlowNote.entitlements"},
+    {"id": "has_dmg_step", "text": "Workflow includes a step to create a DMG"},
+    {"id": "no_zip_step", "text": "Workflow does NOT include ZIP archiving (user only asked for DMG)"},
+    {"id": "api_key_notarization", "text": "Uses App Store Connect API key notarization (notarytool --key/--key-id/--issuer)"}
+  ]
+}

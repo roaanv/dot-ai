@@ -1,0 +1,20 @@
+{
+  "eval_id": 0,
+  "run_type": "without_skill",
+  "expectations": [
+    {"text": "workflow_exists", "passed": true, "evidence": "release.yml generated"},
+    {"text": "makefile_exists", "passed": true, "evidence": "Complete Makefile generated"},
+    {"text": "correct_project_name", "passed": true, "evidence": "FlowNote used throughout"},
+    {"text": "tag_trigger", "passed": true, "evidence": "on.push.tags: v*"},
+    {"text": "test_job_exists", "passed": true, "evidence": "Separate test job"},
+    {"text": "release_depends_on_test", "passed": true, "evidence": "needs: test"},
+    {"text": "universal_binary", "passed": true, "evidence": "ARCHS=arm64 x86_64 in Makefile release target"},
+    {"text": "certificate_import", "passed": true, "evidence": "Keychain creation + P12 import"},
+    {"text": "signing_identity_detection", "passed": true, "evidence": "find-identity + grep Developer ID Application"},
+    {"text": "cleanup_always_runs", "passed": true, "evidence": "if: always()"},
+    {"text": "entitlements_path_correct", "passed": true, "evidence": "ENTITLEMENTS = FlowNote/FlowNote.entitlements"},
+    {"text": "has_dmg_step", "passed": true, "evidence": "make dmg step present"},
+    {"text": "no_zip_step", "passed": true, "evidence": "No ZIP step"},
+    {"text": "api_key_notarization", "passed": true, "evidence": "Uses DMG_PATH variable but correct notarytool flags"}
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "query": "I've got a SwiftUI menu bar app (uses xcodegen, project.yml is already set up) and I want to set up a GitHub Actions workflow so that when I push a version tag it builds a signed DMG, notarizes it, and creates a GitHub release. I have a Developer ID cert and App Store Connect API keys ready.",
+    "should_trigger": true
+  },
+  {
+    "query": "set up automated releases for my macOS app. I want both dmg and zip. Using apple id for notarization.",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you create a CI pipeline that handles code signing and notarization for my Swift macOS app? I'm using xcodegen and want to distribute as a ZIP when I tag a release.",
+    "should_trigger": true
+  },
+  {
+    "query": "I need a github action for my macos swiftui project. Right now I just have a project.yml and a basic Makefile with build/run/test targets. I want to be able to push a tag like v1.2.0 and have it automatically build a universal binary, sign it, notarize, and publish a release.",
+    "should_trigger": true
+  },
+  {
+    "query": "hey so I've been manually building my macOS app and uploading DMGs to github releases by hand, which is getting old. Can you automate this whole thing? The app uses xcodegen and I have all the apple signing stuff set up already.",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to notarize my macOS app in GitHub Actions. My project uses xcodegen. What workflow and Makefile targets do I need?",
+    "should_trigger": true
+  },
+  {
+    "query": "create a release workflow for this xcodegen macOS project - DMG distribution, API key notarization",
+    "should_trigger": true
+  },
+  {
+    "query": "My macOS app needs a proper release pipeline. It's a SwiftUI app built with xcodegen. I need the whole thing: build, sign with Developer ID, create DMG, notarize via App Store Connect API, and publish on GitHub.",
+    "should_trigger": true
+  },
+  {
+    "query": "automate my builds and create github releases for this swift app",
+    "should_trigger": true
+  },
+  {
+    "query": "I have a macOS app and want to set up code signing + notarization in CI so users don't get Gatekeeper warnings",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to deploy my iOS SwiftUI app to TestFlight using GitHub Actions. I have the App Store Connect API key and provisioning profiles ready. The app uses xcodegen.",
+    "should_trigger": false
+  },
+  {
+    "query": "Set up a GitHub Actions workflow for my React Native app that builds for both iOS and Android and publishes to the app stores",
+    "should_trigger": false
+  },
+  {
+    "query": "I need a GitHub Action that runs my Swift package tests on every PR. No releases, just CI for pull requests.",
+    "should_trigger": false
+  },
+  {
+    "query": "Can you help me create a Homebrew formula so people can install my macOS CLI tool via brew? I already have the release workflow set up.",
+    "should_trigger": false
+  },
+  {
+    "query": "I'm building a macOS app with Electron and want to set up auto-updates using electron-updater with GitHub releases",
+    "should_trigger": false
+  },
+  {
+    "query": "Help me set up code signing for my macOS app locally on my machine — I just got my Developer ID certificate and want to sign the app before distributing it to beta testers via email",
+    "should_trigger": false
+  },
+  {
+    "query": "I need a GitHub Action for my Go CLI tool that cross-compiles for linux/mac/windows and creates a release with goreleaser",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a Wails v2 app with a GitHub Actions release workflow that builds for macOS, Windows, and Linux",
+    "should_trigger": false
+  },
+  {
+    "query": "my xcodegen project.yml has some build settings wrong — the SWIFT_VERSION is set to 5.9 but I need 6.0, and the deployment target should be macOS 15.0 not 14.0. can you fix those?",
+    "should_trigger": false
+  },
+  {
+    "query": "I want to set up Fastlane for my macOS app to handle signing and distribution to the Mac App Store, not GitHub releases",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "eval_id": 2,
+  "eval_name": "zip-apikey-notarize",
+  "prompt": "I need to notarize my macOS app in CI. Can you set up a GitHub workflow that handles code signing and notarization? Just ZIP is fine, and I'll use API keys.",
+  "assertions": [
+    {"id": "workflow_exists", "text": "A release.yml workflow file was generated"},
+    {"id": "makefile_exists", "text": "A Makefile was generated with release pipeline targets"},
+    {"id": "correct_project_name", "text": "Uses 'FlowNote' as the project name, not a placeholder or different name"},
+    {"id": "tag_trigger", "text": "Workflow triggers on push of v* tags"},
+    {"id": "test_job_exists", "text": "Workflow has a separate test job"},
+    {"id": "release_depends_on_test", "text": "Release job depends on test job (needs: test)"},
+    {"id": "universal_binary", "text": "Build produces universal binary (arm64 + x86_64)"},
+    {"id": "certificate_import", "text": "Workflow imports code signing certificate from P12 secret into a temporary keychain"},
+    {"id": "signing_identity_detection", "text": "Workflow detects Developer ID Application signing identity from keychain"},
+    {"id": "cleanup_always_runs", "text": "Cleanup step runs with if: always() to clean up keychain and temp files"},
+    {"id": "entitlements_path_correct", "text": "Uses correct entitlements path: FlowNote/FlowNote.entitlements"},
+    {"id": "no_dmg_step", "text": "Workflow does NOT include DMG creation (user only asked for ZIP)"},
+    {"id": "has_zip_step", "text": "Workflow includes a step to create a ZIP archive"},
+    {"id": "api_key_notarization", "text": "Uses App Store Connect API key notarization (notarytool --key/--key-id/--issuer)"}
+  ]
+}

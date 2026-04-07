@@ -1,0 +1,20 @@
+{
+  "eval_id": 0,
+  "run_type": "with_skill",
+  "expectations": [
+    {"text": "workflow_exists", "passed": true, "evidence": "release.yml generated at .github/workflows/release.yml"},
+    {"text": "makefile_exists", "passed": true, "evidence": "Complete Makefile with all pipeline targets"},
+    {"text": "correct_project_name", "passed": true, "evidence": "FlowNote used throughout both files"},
+    {"text": "tag_trigger", "passed": true, "evidence": "on.push.tags: v*"},
+    {"text": "test_job_exists", "passed": true, "evidence": "Separate test job on macos-15"},
+    {"text": "release_depends_on_test", "passed": true, "evidence": "needs: test"},
+    {"text": "universal_binary", "passed": true, "evidence": "ARCHS=arm64 x86_64, ONLY_ACTIVE_ARCH=NO"},
+    {"text": "certificate_import", "passed": true, "evidence": "Creates temp keychain with random password, imports P12, grants codesign access"},
+    {"text": "signing_identity_detection", "passed": true, "evidence": "find-identity + grep Developer ID Application"},
+    {"text": "cleanup_always_runs", "passed": true, "evidence": "if: always() with keychain + API key cleanup"},
+    {"text": "entitlements_path_correct", "passed": true, "evidence": "ENTITLEMENTS = FlowNote/FlowNote.entitlements"},
+    {"text": "has_dmg_step", "passed": true, "evidence": "make dmg TAG=${{ github.ref_name }}"},
+    {"text": "no_zip_step", "passed": true, "evidence": "No ZIP/archive step in workflow"},
+    {"text": "api_key_notarization", "passed": true, "evidence": "notarytool --key/--key-id/--issuer with APPSTORE_API_KEY secrets"}
+  ]
+}

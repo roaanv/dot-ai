@@ -1,0 +1,216 @@
+# GitHub Actions workflow for building, signing, notarizing, and releasing FlowNote for macOS.
+# Uses App Store Connect API keys for notarization.
+
+name: Release FlowNote
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number (e.g. 1.0.0)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-sign-notarize:
+    name: Build, Sign, Notarize & Release
+    runs-on: macos-14
+    timeout-minutes: 30
+
+    env:
+      APP_NAME: FlowNote
+      SCHEME: FlowNote
+      PROJECT: FlowNote.xcodeproj
+      BUNDLE_ID: com.flownote.app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── Determine version ──────────────────────────────────────────────
+      - name: Determine version
+        id: version
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="0.0.0-dev"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Using version: $VERSION"
+
+      # ── Install tools ──────────────────────────────────────────────────
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      # ── Import signing certificate ─────────────────────────────────────
+      - name: Import code signing certificate
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          # Create a temporary keychain
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          # Decode and import the certificate
+          CERT_PATH="$RUNNER_TEMP/certificate.p12"
+          echo "$CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+          security import "$CERT_PATH" \
+            -P "$CERTIFICATE_PASSWORD" \
+            -A \
+            -t cert \
+            -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+
+          # Allow codesign to access the keychain
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          # Add the keychain to the search list
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain
+
+      # ── Generate Xcode project ─────────────────────────────────────────
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # ── Build the app ──────────────────────────────────────────────────
+      - name: Build release archive
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.TEAM_ID }}
+        run: |
+          xcodebuild archive \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -archivePath "$RUNNER_TEMP/$APP_NAME.xcarchive" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Developer ID Application" \
+            DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            MARKETING_VERSION="${{ steps.version.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
+            OTHER_CODE_SIGN_FLAGS="--timestamp"
+
+      # ── Export the app ─────────────────────────────────────────────────
+      - name: Export app from archive
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.TEAM_ID }}
+        run: |
+          # Create export options plist
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key>
+              <string>developer-id</string>
+              <key>teamID</key>
+              <string>${DEVELOPMENT_TEAM}</string>
+              <key>signingStyle</key>
+              <string>manual</string>
+              <key>signingCertificate</key>
+              <string>Developer ID Application</string>
+          </dict>
+          </plist>
+          PLIST
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/$APP_NAME.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export"
+
+      # ── Verify code signature ──────────────────────────────────────────
+      - name: Verify code signature
+        run: |
+          APP_PATH="$RUNNER_TEMP/export/$APP_NAME.app"
+          echo "Verifying code signature..."
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          echo "Checking notarization requirements..."
+          spctl --assess --type execute --verbose=2 "$APP_PATH" || true
+
+      # ── Create ZIP for notarization ────────────────────────────────────
+      - name: Create ZIP archive
+        run: |
+          cd "$RUNNER_TEMP/export"
+          ditto -c -k --keepParent "$APP_NAME.app" "$RUNNER_TEMP/$APP_NAME.zip"
+          echo "ZIP created at $RUNNER_TEMP/$APP_NAME.zip"
+          ls -lh "$RUNNER_TEMP/$APP_NAME.zip"
+
+      # ── Notarize with API key ──────────────────────────────────────────
+      - name: Store API key for notarization
+        env:
+          API_KEY_BASE64: ${{ secrets.NOTARY_API_KEY_BASE64 }}
+          API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          API_KEY_ISSUER_ID: ${{ secrets.NOTARY_API_KEY_ISSUER_ID }}
+        run: |
+          # Create the API key directory
+          mkdir -p ~/private_keys
+          echo "$API_KEY_BASE64" | base64 --decode > ~/private_keys/AuthKey_${API_KEY_ID}.p8
+          echo "API key stored for notarytool."
+
+      - name: Submit for notarization
+        env:
+          API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          API_KEY_ISSUER_ID: ${{ secrets.NOTARY_API_KEY_ISSUER_ID }}
+        run: |
+          echo "Submitting $APP_NAME.zip for notarization..."
+          xcrun notarytool submit "$RUNNER_TEMP/$APP_NAME.zip" \
+            --key ~/private_keys/AuthKey_${API_KEY_ID}.p8 \
+            --key-id "$API_KEY_ID" \
+            --issuer "$API_KEY_ISSUER_ID" \
+            --wait \
+            --timeout 30m
+
+      # ── Staple the notarization ticket ─────────────────────────────────
+      - name: Staple notarization ticket
+        run: |
+          echo "Stapling notarization ticket..."
+          xcrun stapler staple "$RUNNER_TEMP/export/$APP_NAME.app"
+
+      # ── Re-create ZIP with stapled ticket ──────────────────────────────
+      - name: Create final ZIP with stapled ticket
+        run: |
+          cd "$RUNNER_TEMP/export"
+          ditto -c -k --keepParent "$APP_NAME.app" "$RUNNER_TEMP/$APP_NAME-${{ steps.version.outputs.version }}.zip"
+          echo "Final ZIP created."
+          ls -lh "$RUNNER_TEMP/$APP_NAME-${{ steps.version.outputs.version }}.zip"
+
+      # ── Clean up keychain and secrets ──────────────────────────────────
+      - name: Clean up keychain and secrets
+        if: always()
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          security delete-keychain "$KEYCHAIN_PATH" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/certificate.p12"
+          rm -rf ~/private_keys
+
+      # ── Upload build artifact ──────────────────────────────────────────
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlowNote-${{ steps.version.outputs.version }}-macOS
+          path: ${{ runner.temp }}/FlowNote-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+
+      # ── Create GitHub Release ──────────────────────────────────────────
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: FlowNote v${{ steps.version.outputs.version }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            ${{ runner.temp }}/FlowNote-${{ steps.version.outputs.version }}.zip

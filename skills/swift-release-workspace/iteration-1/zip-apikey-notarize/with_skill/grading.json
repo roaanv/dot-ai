@@ -1,0 +1,20 @@
+{
+  "eval_id": 2,
+  "run_type": "with_skill",
+  "expectations": [
+    {"text": "workflow_exists", "passed": true, "evidence": "release.yml at .github/workflows/release.yml"},
+    {"text": "makefile_exists", "passed": true, "evidence": "Complete Makefile with archive + notarize targets"},
+    {"text": "correct_project_name", "passed": true, "evidence": "FlowNote throughout"},
+    {"text": "tag_trigger", "passed": true, "evidence": "on.push.tags: v*"},
+    {"text": "test_job_exists", "passed": true, "evidence": "Separate test job on macos-15"},
+    {"text": "release_depends_on_test", "passed": true, "evidence": "needs: test"},
+    {"text": "universal_binary", "passed": true, "evidence": "ARCHS=arm64 x86_64, ONLY_ACTIVE_ARCH=NO"},
+    {"text": "certificate_import", "passed": true, "evidence": "Temp keychain with random password, P12 import"},
+    {"text": "signing_identity_detection", "passed": true, "evidence": "find-identity + grep Developer ID Application"},
+    {"text": "cleanup_always_runs", "passed": true, "evidence": "if: always() with keychain + API key cleanup"},
+    {"text": "entitlements_path_correct", "passed": true, "evidence": "ENTITLEMENTS = FlowNote/FlowNote.entitlements"},
+    {"text": "no_dmg_step", "passed": true, "evidence": "No DMG creation step in workflow"},
+    {"text": "has_zip_step", "passed": true, "evidence": "make archive TAG=${{ github.ref_name }}"},
+    {"text": "api_key_notarization", "passed": true, "evidence": "notarytool --key/--key-id/--issuer"}
+  ]
+}

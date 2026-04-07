@@ -1,0 +1,20 @@
+{
+  "eval_id": 1,
+  "run_type": "without_skill",
+  "expectations": [
+    {"text": "workflow_exists", "passed": true, "evidence": "release.yml generated"},
+    {"text": "makefile_exists", "passed": true, "evidence": "Makefile with dmg, zip, notarize targets"},
+    {"text": "correct_project_name", "passed": true, "evidence": "FlowNote throughout"},
+    {"text": "tag_trigger", "passed": true, "evidence": "on.push.tags: v*"},
+    {"text": "test_job_exists", "passed": true, "evidence": "Separate test job"},
+    {"text": "release_depends_on_test", "passed": true, "evidence": "needs: test"},
+    {"text": "universal_binary", "passed": true, "evidence": "ARCHS=arm64 x86_64 in Makefile release target"},
+    {"text": "certificate_import", "passed": true, "evidence": "Keychain + P12 import"},
+    {"text": "signing_identity_detection", "passed": true, "evidence": "find-identity + grep"},
+    {"text": "cleanup_always_runs", "passed": true, "evidence": "if: always()"},
+    {"text": "entitlements_path_correct", "passed": true, "evidence": "ENTITLEMENTS = FlowNote/FlowNote.entitlements"},
+    {"text": "has_dmg_step", "passed": true, "evidence": "make dmg step"},
+    {"text": "has_zip_step", "passed": true, "evidence": "make zip step (note: uses 'zip' not 'archive' target name)"},
+    {"text": "apple_id_notarization", "passed": true, "evidence": "Uses --apple-id/--team-id/--password but different secret names: APPLE_ID, TEAM_ID, APP_SPECIFIC_PASSWORD"}
+  ]
+}
